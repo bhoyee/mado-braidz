@@ -11,7 +11,8 @@
       <p class="style-price">{% if selectedGroup %}<span>{{ selectedGroup.name }} · from</span> {{ selectedGroup.from | money }}{% elif style.from %}<span>From</span> {{ style.from | money }}{% else %}Price on consultation{% endif %}</p>
       <p class="small-muted">{{ booking.depositCents | money }} deposit, applied toward your total.</p>
       <div class="button-row">
-        <a href="{% if style.flatPrice %}/book?style={{ style.slug }}{% else %}#size-guide{% endif %}" class="button">{% if style.flatPrice %}Book this style{% else %}{% if style.groups.length %}Choose size &amp; length{% else %}Ask for a quote{% endif %}{% endif %}</a>
+        {% if style.priceOnConsultation %}<a href="/book?style={{ style.slug }}" class="button">Book this style</a>{% endif %}
+        <a href="{% if style.flatPrice %}/book?style={{ style.slug }}{% else %}#size-guide{% endif %}" class="button{% if style.priceOnConsultation %} outline{% endif %}">{% if style.flatPrice %}Book this style{% else %}{% if style.groups.length %}Choose size &amp; length{% else %}Ask for a quote{% endif %}{% endif %}</a>
         <a href="tel:{{ business.phone }}" class="button outline">Call {{ phoneDisplay }}</a>
       </div>
     </div>
@@ -66,7 +67,7 @@
     {% endif %}
   </section>
   {% else %}
-  <div class="consultation-panel"><h3>Let’s find your look together.</h3><p>{% if style.from %}From {{ style.from | money }}. {% endif %}Your final price depends on the finish and length. Call Mado for a consultation before booking.</p><a class="button" href="tel:{{ business.phone }}">Call {{ phoneDisplay }}</a></div>
+  <div class="consultation-panel"><h3>Let’s find your look together.</h3><p>{% if style.from %}From {{ style.from | money }}. {% endif %}Book your time, choose your extras and pay your {{ booking.depositCents | money }} deposit. Mado will confirm your final hairstyle price based on the finish and length.</p><div class="button-row"><a class="button" href="/book?style={{ style.slug }}">Book this style</a><a class="button outline" href="tel:{{ business.phone }}">Ask for a quote</a></div></div>
   {% endif %}
   {% endif %}
 </section>

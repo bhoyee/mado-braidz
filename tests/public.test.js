@@ -226,6 +226,15 @@ describe('Milestone 2 public pages', () => {
       .get('/styles/fulani-braids')
       .expect(200);
     expect(consultation.text).toContain('Price on consultation.');
+    expect(consultation.text).toContain(
+      'href="/book?style=fulani-braids" class="button">Book this style</a>',
+    );
+    expect(consultation.text.indexOf('>Book this style</a>')).toBeLessThan(
+      consultation.text.indexOf('>Ask for a quote</a>'),
+    );
+    expect(consultation.text).toContain(
+      'Mado will confirm your final hairstyle price',
+    );
   });
   it('shows the confirmed hours, address, phone and Our Work navigation', async () => {
     const response = await request(makeApp()).get('/').expect(200);
