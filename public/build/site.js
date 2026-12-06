@@ -43,6 +43,7 @@ if (offerAnnouncement) {
       ) {
         currentCopy.innerHTML = copy.innerHTML;
         hero.classList.toggle('hero--artwork', copy.dataset.artwork === 'true');
+        hero.classList.toggle('hero--offer', copy.dataset.offer === 'true');
       }
     } catch {
       // Keep the current content during temporary connection failures.

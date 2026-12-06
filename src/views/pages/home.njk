@@ -3,7 +3,7 @@
 {% block content %}
 
 {# ── Hero: one real clip filling its half, the owner's words beside it ── #}
-<section class="hero{% if activeOffer and activeOffer.hero and activeOffer.artwork and activeOffer.image %} hero--artwork{% endif %}" aria-labelledby="hero-heading">
+<section class="hero{% if activeOffer and activeOffer.hero %} hero--offer{% endif %}{% if activeOffer and activeOffer.hero and activeOffer.artwork and activeOffer.image %} hero--artwork{% endif %}" aria-labelledby="hero-heading">
   <div class="hero-copy">
     {% include "partials/home-hero-copy.njk" %}
   </div>

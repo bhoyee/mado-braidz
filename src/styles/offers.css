@@ -172,6 +172,89 @@
   color: #235c39;
   font-weight: 700;
 }
+/* Local mobile preview: one film canvas, with compact offer content below faces. */
+@media (max-width: 599px) {
+  .hero.hero--offer {
+    height: auto;
+    min-height: clamp(510px, calc(100svh - 180px), 700px);
+    justify-content: flex-end;
+  }
+  .hero.hero--offer .hero-film {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero.hero--offer .hero-clip {
+    object-position: center bottom;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .hero.hero--offer .hero-film::after {
+    background: linear-gradient(
+      to top,
+      rgb(28 15 38 / 0.88),
+      rgb(28 15 38 / 0.18) 40%,
+      transparent 65%
+    );
+  }
+  .hero.hero--offer .hero-copy {
+    padding: calc(clamp(100px, 20svh, 200px) + 80px) 20px 16px;
+    background: transparent;
+    text-shadow: 0 1px 5px rgb(0 0 0 / 0.6);
+  }
+  .hero.hero--offer .promo-hero {
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .hero.hero--artwork .promo-art-link {
+    width: min(100%, 280px);
+    margin-inline: auto;
+    filter: drop-shadow(0 3px 8px rgb(0 0 0 / 0.25));
+  }
+  .hero.hero--artwork .promo-art-full {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin-bottom: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .hero.hero--offer .hero-actions {
+    gap: 6px 16px;
+    margin-top: 12px;
+    justify-content: center;
+  }
+  .hero.hero--offer .hero-book {
+    display: none;
+  }
+  .hero.hero--offer .hero-link {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .hero.hero--offer .promo-saving {
+    font-size: 46px;
+    margin-bottom: 8px;
+  }
+  .hero.hero--offer .promo-eyebrow {
+    margin-bottom: 6px;
+  }
+  .hero.hero--offer .promo-intro {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .hero.hero--offer .promo-applied {
+    margin-bottom: 6px;
+  }
+  .hero.hero--offer h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+  .hero.hero--offer + .journey {
+    margin-top: 0;
+    padding-top: 20px;
+  }
+}
 @media (max-width: 700px) {
   .promo-announcement span[aria-hidden] {
     display: none;
@@ -208,42 +291,5 @@
   }
   .offer-preview {
     padding: 20px;
-  }
-}
-/* Uploaded artwork has its own panel on phones, leaving the film unobstructed. */
-@media (max-width: 599px) {
-  .hero.hero--artwork {
-    height: auto;
-    justify-content: flex-start;
-    overflow: visible;
-  }
-  .hero.hero--artwork .hero-film {
-    position: relative;
-    inset: auto;
-    order: 0;
-    flex: none;
-    width: 100%;
-    height: clamp(220px, 34svh, 300px);
-  }
-  .hero.hero--artwork .hero-clip {
-    object-position: center 35%;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-  .hero.hero--artwork .hero-film::after {
-    display: none;
-  }
-  .hero.hero--artwork .hero-copy {
-    order: 1;
-    padding: 16px 10px 28px;
-    background: #1c0f26;
-    text-shadow: none;
-  }
-  .hero.hero--artwork .promo-art-full {
-    margin-bottom: 4px;
-  }
-  .hero.hero--artwork + .journey {
-    margin-top: 0;
-    padding-top: 20px;
   }
 }
