@@ -1,5 +1,14 @@
 import 'dotenv/config';
-import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import {
+  beforeAll,
+  afterAll,
+  beforeEach,
+  afterEach,
+  describe,
+  it,
+  expect,
+  vi,
+} from 'vitest';
 import mysql from 'mysql2/promise';
 import argon2 from 'argon2';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -35,6 +44,11 @@ describe.skipIf(process.env.BOOKING_DATABASE_TEST !== '1')(
     const uploadDir = resolve('tmp', 'management-upload-' + database);
     const actor = { id: 1, role: 'owner', ip: '127.0.0.1' },
       password = 'Owner-management-test-password!';
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(now.toJSDate());
+    });
+    afterEach(() => vi.useRealTimers());
     beforeAll(async () => {
       const url = new URL(
         process.env.TEST_DATABASE_URL || process.env.DATABASE_URL,
