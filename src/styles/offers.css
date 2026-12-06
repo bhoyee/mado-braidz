@@ -1,0 +1,249 @@
+[data-seasonal-ornaments] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.festive-ornaments {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.festive-corner {
+  position: absolute;
+  top: 0;
+  width: 170px;
+  height: 190px;
+  stroke: #e0b26a;
+  stroke-width: 1.8;
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px #1c0f26);
+  transform-origin: 50% 0;
+  animation: festive-sway 5.5s ease-in-out infinite alternate;
+}
+.festive-corner-left {
+  left: 12px;
+}
+.festive-corner-right {
+  right: 18px;
+  width: 135px;
+  height: 155px;
+  animation-delay: -2s;
+  animation-duration: 6.5s;
+}
+.festive-star {
+  fill: #e0b26a;
+  fill-opacity: 0.65;
+}
+@keyframes festive-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-corner {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  .festive-corner-left {
+    left: 8px;
+    width: 115px;
+    height: 130px;
+  }
+  .festive-corner-right {
+    right: 8px;
+    width: 95px;
+    height: 110px;
+  }
+}
+.promo-announcement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px 20px;
+  background: #5f2d9e;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+  min-height: 44px;
+}
+.promo-announcement strong {
+  font-weight: 800;
+}
+.promo-hero {
+  position: relative;
+  max-width: 600px;
+  text-align: left;
+  color: #fbf7f2;
+}
+.promo-art-link {
+  display: block;
+}
+.hero.hero--artwork .promo-hero {
+  max-width: 640px;
+}
+@media (min-width: 900px) {
+  .hero.hero--artwork .hero-copy {
+    padding-inline: max(24px, calc(var(--gutter) - 32px));
+  }
+}
+.promo-hero .promo-eyebrow {
+  color: #cdb6f2;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 750;
+  margin: 0 0 12px;
+}
+.promo-hero .promo-saving {
+  color: #e0b26a;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(52px, 6vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin: 0 0 18px;
+  font-weight: 650;
+}
+.hero .promo-hero h1,
+.offer-preview .promo-hero h1 {
+  max-width: none;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 48px);
+  line-height: 1.1;
+  color: #fbf7f2;
+  margin: 0 0 16px;
+}
+.promo-hero .promo-intro {
+  font-size: 18px;
+  line-height: 1.45;
+  margin: 0 0 12px;
+  color: #f4eefb;
+}
+.promo-hero .promo-terms {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 8px;
+  color: #fbf7f2;
+}
+.promo-hero .promo-applied {
+  color: #cdb6f2;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+.promo-art {
+  max-height: 190px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  margin: 0 0 18px;
+}
+.promo-art-full {
+  object-fit: contain;
+  max-height: 260px;
+  background: #2e1640;
+}
+.promo-hero .promo-art-full {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  background: transparent;
+}
+.offer-preview {
+  max-width: 760px;
+  background: #1c0f26;
+  padding: 32px;
+  border-radius: 12px;
+}
+.offer-preview .hero-book {
+  display: inline-flex;
+}
+.offer-image-preview {
+  max-width: 100%;
+  height: auto;
+}
+#summary-discount-row {
+  color: #235c39;
+  font-weight: 700;
+}
+@media (max-width: 700px) {
+  .promo-announcement span[aria-hidden] {
+    display: none;
+  }
+  .promo-announcement {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    text-align: center;
+    font-size: 12px;
+    padding: 8px 16px;
+  }
+  .promo-announcement span:not([aria-hidden]) {
+    width: 100%;
+  }
+  .hero .promo-hero h1 {
+    font-size: 30px;
+  }
+  .promo-hero .promo-saving {
+    font-size: 56px;
+    margin-bottom: 10px;
+  }
+  .promo-hero .promo-intro {
+    font-size: 16px;
+  }
+  .promo-hero .promo-terms {
+    font-size: 13px;
+  }
+  .promo-hero .promo-applied {
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .promo-art {
+    max-height: 140px;
+  }
+  .offer-preview {
+    padding: 20px;
+  }
+}
+/* Uploaded artwork has its own panel on phones, leaving the film unobstructed. */
+@media (max-width: 599px) {
+  .hero.hero--artwork {
+    height: auto;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+  .hero.hero--artwork .hero-film {
+    position: relative;
+    inset: auto;
+    order: 0;
+    flex: none;
+    width: 100%;
+    height: clamp(220px, 34svh, 300px);
+  }
+  .hero.hero--artwork .hero-clip {
+    object-position: center 35%;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .hero.hero--artwork .hero-film::after {
+    display: none;
+  }
+  .hero.hero--artwork .hero-copy {
+    order: 1;
+    padding: 16px 10px 28px;
+    background: #1c0f26;
+    text-shadow: none;
+  }
+  .hero.hero--artwork .promo-art-full {
+    margin-bottom: 4px;
+  }
+  .hero.hero--artwork + .journey {
+    margin-top: 0;
+    padding-top: 20px;
+  }
+}

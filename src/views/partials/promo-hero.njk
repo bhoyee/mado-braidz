@@ -1,0 +1,15 @@
+<div class="promo-hero">
+  {% if activeOffer.artwork and activeOffer.image %}
+  <h1 id="hero-heading" class="sr-only">{{ activeOffer.headline }} — {{ activeOffer.saving }}</h1>
+  <a class="promo-art-link" href="/book" aria-label="Book with {{ activeOffer.name }}"><img class="promo-art promo-art-full" src="{{ activeOffer.image }}" alt="{{ activeOffer.name }}: {{ activeOffer.saving }} on hairstyles {{ activeOffer.minimum }} and above. Appointments through {{ activeOffer.until }}." width="1536" height="1024"></a>
+  <p class="sr-only">Before extras. {% if activeOffer.mode == 'code' %}Use code {{ activeOffer.code }} when booking.{% else %}Your discount is applied automatically.{% endif %}{% if activeOffer.styleIds.length %} Selected styles only.{% endif %}</p>
+  {% else %}
+  <p class="promo-eyebrow">{{ activeOffer.name }}</p>
+  <p class="promo-saving">{{ activeOffer.saving }}</p>
+  <h1 id="hero-heading">{{ activeOffer.headline }}</h1>
+  {% if activeOffer.description %}<p class="promo-intro">{{ activeOffer.description }}</p>{% endif %}
+  <p class="promo-terms">Hairstyles {{ activeOffer.minimum }} and above, before extras.<br>Appointments through {{ activeOffer.until }}.</p>
+  <p class="promo-applied">{% if activeOffer.mode == 'code' %}Use code <strong>{{ activeOffer.code }}</strong> when booking.{% else %}Your discount is applied automatically.{% endif %}{% if activeOffer.styleIds.length %} Selected styles only.{% endif %}</p>
+  {% endif %}
+<div class="hero-actions"><a href="/book" class="button large hero-book">Book your chair <span aria-hidden="true">→</span></a><a href="/styles" class="hero-link">See styles &amp; prices</a></div>
+</div>

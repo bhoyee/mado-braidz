@@ -948,7 +948,7 @@ export function createBookingService(
           }
         }
         const catalog = await tx.catalog();
-        const price = priceBooking(catalog, input);
+        const price = priceBooking(catalog, input, now);
         const schedule = await tx.schedule(
           start.startOf('day').toJSDate(),
           start.plus({ days: 1 }).startOf('day').toJSDate(),

@@ -109,6 +109,111 @@ describe.skipIf(process.env.BOOKING_DATABASE_TEST !== '1')(
       const page = await agent.get('/admin/styles');
       token = page.text.match(/name="csrf-token" content="([^"]+)"/)[1];
     }, 30000);
+    it('manages scheduled offers, rejects overlapping publication and preserves uploaded artwork', async () => {
+      const id = randomUUID();
+      const body = {
+        _csrf: token,
+        id,
+        name: 'Promo Offer',
+        headline: 'Your next look. $30 less.',
+        description: 'Offer test',
+        type: 'fixed',
+        amount: '30',
+        minimum: '160',
+        mode: 'automatic',
+        code: '',
+        startDate: '2026-12-01',
+        endDate: '2027-03-15',
+        enabled: true,
+        hero: true,
+        announcement: true,
+      };
+      try {
+        await agent
+          .post('/admin/offers/save')
+          .set('Accept', 'application/json')
+          .send(body)
+          .expect(200);
+        const row = (await service.all()).settings.offers.items[0];
+        expect(row).toMatchObject({
+          amount: 3000,
+          minimumCents: 16000,
+          enabled: true,
+        });
+        await agent.get('/admin/offers').expect(200);
+        const edit = await agent.get('/admin/offers/' + id).expect(200);
+        expect(edit.text).toContain('Upload or replace photo');
+        const preview = await agent
+          .get('/admin/offers/' + id + '/preview')
+          .expect(200);
+        expect(preview.text).toContain('$30 OFF');
+        await agent
+          .post('/admin/offers/save')
+          .set('Accept', 'application/json')
+          .send({ ...body, id: randomUUID() })
+          .expect(400);
+        const image = await sharp({
+          create: { width: 32, height: 20, channels: 3, background: '#663399' },
+        })
+          .png()
+          .toBuffer();
+        await agent
+          .post('/admin/offers/' + id + '/image')
+          .set('Accept', 'application/json')
+          .set('x-csrf-token', token)
+          .attach('photo', image, 'offer.png')
+          .expect(200);
+        const saved = (await service.all()).settings.offers.items[0];
+        expect(saved.image).toMatch(/^\/media\/catalog\//);
+        await agent
+          .post('/admin/offers/' + id + '/image/remove')
+          .set('Accept', 'application/json')
+          .send({ _csrf: token })
+          .expect(200);
+        expect(
+          (await service.all()).settings.offers.items.find((o) => o.id === id)
+            .image,
+        ).toBe('');
+        await agent
+          .post('/admin/offers/' + id + '/duplicate')
+          .set('Accept', 'application/json')
+          .send({ _csrf: token })
+          .expect(200);
+        expect(
+          (await service.all()).settings.offers.items.filter((o) => o.enabled),
+        ).toHaveLength(1);
+        await agent
+          .post('/admin/offers/' + id + '/pause')
+          .set('Accept', 'application/json')
+          .send({ _csrf: token })
+          .expect(200);
+        expect(
+          (await service.all()).settings.offers.items.every((o) => !o.enabled),
+        ).toBe(true);
+        expect((await agent.get('/admin/offers')).text).toContain(
+          '>Resume</button>',
+        );
+        await agent
+          .post('/admin/offers/' + id + '/resume')
+          .set('Accept', 'application/json')
+          .send({ _csrf: token })
+          .expect(200);
+        expect(
+          (await service.all()).settings.offers.items.find((o) => o.id === id)
+            .enabled,
+        ).toBe(true);
+        const duplicate = (await service.all()).settings.offers.items.find(
+          (o) => o.id !== id,
+        );
+        await agent
+          .post('/admin/offers/' + duplicate.id + '/resume')
+          .set('Accept', 'application/json')
+          .send({ _csrf: token })
+          .expect(400);
+      } finally {
+        await service.saveSettings({ offers: { items: [] } }, actor);
+      }
+    });
     it('places new extras last and preserves their position when edited without display-order input', async () => {
       const before = await db.select().from(s.addons);
       const input = {

@@ -297,7 +297,14 @@ if (root) {
       ...form.querySelectorAll('[name="addonIds"]:checked:not(:disabled)'),
     ].map((e) => Number(e.value)),
     paymentChoice: form.querySelector('[name="paymentChoice"]:checked').value,
+    ...(startAt ? { startAt } : {}),
+    ...(form.querySelector('[name=promoCode]')?.value.trim()
+      ? { promoCode: form.querySelector('[name=promoCode]').value.trim() }
+      : {}),
   });
+  form
+    .querySelector('[name=promoCode]')
+    ?.addEventListener('change', () => refreshQuote(false));
   function persist() {
     const data = {
       ...selection(),
@@ -429,6 +436,16 @@ if (root) {
       quote = data;
       $('summary-style').textContent = data.styleName;
       $('summary-price').textContent = dollars(data.stylePriceCents);
+      $('summary-discount-row').hidden = !data.discountCents;
+      $('summary-discount').textContent =
+        '-' + dollars(data.discountCents || 0);
+      $('summary-offer-name').textContent =
+        data.promotion?.name || 'Promo offer';
+      $('promo-code-status').textContent = selection().promoCode
+        ? data.promotion?.mode === 'code'
+          ? 'Code applied.'
+          : 'Code does not apply to this style and appointment date.'
+        : '';
       $('summary-extras').textContent = dollars(
         data.addons.reduce((n, a) => n + a.priceCents, 0),
       );
@@ -583,6 +600,7 @@ if (root) {
               requestKey = crypto.randomUUID();
             }
             startAt = slot.startAt;
+            refreshQuote(false);
             $('summary-time').textContent =
               date + ' · ' + slot.label + ' Eastern';
             for (const b of $('booking-slots').querySelectorAll('button'))
@@ -884,6 +902,9 @@ if (root) {
   if (saved.paymentChoice === 'full' && !$('booking-full').disabled)
     $('booking-full').checked = true;
   startAt = params.get('startAt') || saved.startAt || '';
+  if (form.elements.promoCode)
+    form.elements.promoCode.value =
+      params.get('promoCode') || saved.promoCode || '';
   date = params.get('date') || saved.date || '';
   if (/^\d{4}-\d{2}/.test(date)) month = date.slice(0, 7);
   // A page restored by the Back button keeps old checkout state in memory.

@@ -1,4 +1,61 @@
 ﻿// Native controls remain usable without JavaScript; these enhance the map and preview.
+// Refresh only offers; leave the film, booking forms and page position intact.
+const offerAnnouncement = document.querySelector('[data-offer-announcement]');
+if (offerAnnouncement) {
+  let checkingOffer = false;
+  async function refreshOffer() {
+    if (document.hidden || checkingOffer) return;
+    checkingOffer = true;
+    try {
+      const response = await fetch('/site/offer-fragment', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return;
+      const next = new DOMParser().parseFromString(
+        await response.text(),
+        'text/html',
+      );
+      const announcement = next.querySelector('[data-live-announcement]');
+      const copy = next.querySelector('[data-live-hero]');
+      if (!announcement || !copy) return;
+      const hero = document.querySelector('.home-page .hero');
+      const currentCopy = hero?.querySelector('.hero-copy');
+      const ornaments = hero?.querySelector('[data-seasonal-ornaments]');
+      const nextOrnaments = next.querySelector('[data-live-ornaments]');
+      if (
+        ornaments &&
+        nextOrnaments &&
+        ornaments.innerHTML !== nextOrnaments.innerHTML
+      )
+        ornaments.innerHTML = nextOrnaments.innerHTML;
+      const image = copy.querySelector('img');
+      if (currentCopy && image) await image.decode();
+      if (
+        offerAnnouncement.innerHTML !== announcement.innerHTML &&
+        !offerAnnouncement.contains(document.activeElement)
+      )
+        offerAnnouncement.innerHTML = announcement.innerHTML;
+      if (
+        currentCopy &&
+        currentCopy.innerHTML.trim() !== copy.innerHTML.trim() &&
+        !currentCopy.contains(document.activeElement)
+      ) {
+        currentCopy.innerHTML = copy.innerHTML;
+        hero.classList.toggle('hero--artwork', copy.dataset.artwork === 'true');
+      }
+    } catch {
+      // Keep the current content during temporary connection failures.
+    } finally {
+      checkingOffer = false;
+    }
+  }
+  setInterval(refreshOffer, 30000);
+  window.addEventListener('pageshow', refreshOffer);
+  window.addEventListener('focus', refreshOffer);
+  document.addEventListener('visibilitychange', refreshOffer);
+}
+
 document.querySelectorAll('[data-load-map]').forEach((button) => {
   button.addEventListener('click', () => {
     const panel = button.closest('[data-map]');

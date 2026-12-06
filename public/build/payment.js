@@ -55,6 +55,11 @@ if (result) {
           'Payment received. We look forward to seeing you.';
         document.getElementById('payment-details').hidden = false;
         document.getElementById('payment-style').textContent = data.styleName;
+        const promotion = document.getElementById('payment-promotion');
+        if (promotion) {
+          promotion.hidden = !data.discountCents;
+          promotion.textContent = `${data.promotionName || 'Promo offer'}: ${money(data.discountCents || 0)} off your total.`;
+        }
         document.getElementById('payment-time').textContent =
           new Date(data.startAt).toLocaleString('en-US', {
             timeZone: 'America/New_York',

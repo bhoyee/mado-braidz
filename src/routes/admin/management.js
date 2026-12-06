@@ -4,6 +4,7 @@ import multer from 'multer';
 import {
   entityId,
   durationFromHours,
+  dollars,
   checked,
 } from '../../services/managementValidation.js';
 import { prepareCatalogImage } from '../../services/catalogImages.js';
@@ -19,6 +20,8 @@ import { rangeLabel } from '../../services/openingHours.js';
 import { groupBlocks, healthChecks } from '../../services/settingsView.js';
 import { seoPages, verificationTag } from '../../services/pageSeo.js';
 import { photoPlacement } from '../../services/photoPlacement.js';
+import { offerInput, publicOffer } from '../../services/offers.js';
+import { randomUUID } from 'node:crypto';
 import { isShown, libraryPhoto } from '../../services/photoState.js';
 import { decorateCatalog, studioName, workItems } from '../public/index.js';
 import { holdSchema } from '../public/booking.js';
@@ -639,6 +642,214 @@ export function managementRouter(service, config) {
       fieldSize: 2000,
     },
   }).single('photo');
+  router.get(
+    '/offers',
+    run(async (req, res) => {
+      const data = await service.all();
+      res.render('admin/manage/offers', {
+        ...data,
+        offers: data.settings.offers?.items || [],
+      });
+    }),
+  );
+  router.post(
+    '/offers/seasonal-decor',
+    run(async (req, res) => {
+      await service.saveSettings(
+        { seasonalDecor: { enabled: checked.parse(req.body.enabled) } },
+        actor(req, res),
+      );
+      finish(req, res, '/admin/offers');
+    }),
+  );
+  router.get(
+    '/offers/new',
+    run(async (req, res) => {
+      const data = await service.all();
+      res.render('admin/manage/offer', {
+        ...data,
+        offer: {
+          id: randomUUID(),
+          name: 'Promo Offer',
+          headline: 'Your next look. $30 less.',
+          description: 'Save on your next braided style.',
+          type: 'fixed',
+          amount: 3000,
+          minimumCents: 16000,
+          mode: 'automatic',
+          code: '',
+          startDate: DateTime.now().setZone('America/New_York').toISODate(),
+          endDate: DateTime.now()
+            .setZone('America/New_York')
+            .plus({ days: 30 })
+            .toISODate(),
+          hero: true,
+          announcement: true,
+          enabled: false,
+          styleIds: [],
+          image: '',
+        },
+      });
+    }),
+  );
+  router.get(
+    '/offers/:id',
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer)
+        return res
+          .status(404)
+          .render('admin/error', { error: 'Offer not found.' });
+      res.render('admin/manage/offer', { ...data, offer });
+    }),
+  );
+  router.post(
+    '/offers/save',
+    run(async (req, res) => {
+      const b = req.body;
+      const data = await service.all(),
+        previous = (data.settings.offers?.items || []).find(
+          (o) => o.id === b.id,
+        );
+      const offer = offerInput.parse({
+        id: b.id,
+        name: b.name,
+        headline: b.headline,
+        description: b.description,
+        enabled: checked.parse(b.enabled),
+        hero: checked.parse(b.hero),
+        announcement: checked.parse(b.announcement),
+        type: b.type,
+        amount:
+          b.type === 'percent' ? Number(b.amount) : dollars.parse(b.amount),
+        minimumCents: dollars.parse(b.minimum),
+        mode: b.mode,
+        code: b.code || '',
+        startDate: b.startDate,
+        endDate: b.endDate,
+        styleIds: !b.styleIds
+          ? []
+          : (Array.isArray(b.styleIds) ? b.styleIds : [b.styleIds]).map(Number),
+        image: previous?.image || '',
+        imageVariants: previous?.imageVariants,
+        artwork: checked.parse(b.artwork),
+      });
+      await service.saveOffer(offer, actor(req, res));
+      finish(req, res, '/admin/offers/' + offer.id);
+    }),
+  );
+  router.post(
+    '/offers/:id/duplicate',
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer) throw new ManagementError('Offer not found.');
+      const copy = {
+        ...offer,
+        id: randomUUID(),
+        name: offer.name.slice(0, 70) + ' (copy)',
+        enabled: false,
+      };
+      await service.saveOffer(copy, actor(req, res));
+      finish(req, res, '/admin/offers/' + copy.id);
+    }),
+  );
+  router.post(
+    '/offers/:id/pause',
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer) throw new ManagementError('Offer not found.');
+      await service.saveOffer({ ...offer, enabled: false }, actor(req, res));
+      finish(req, res, '/admin/offers');
+    }),
+  );
+  router.post(
+    '/offers/:id/resume',
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer) throw new ManagementError('Offer not found.');
+      if (
+        offer.endDate < DateTime.now().setZone('America/New_York').toISODate()
+      )
+        throw new ManagementError(
+          'This offer has ended. Update its dates before resuming.',
+        );
+      await service.saveOffer({ ...offer, enabled: true }, actor(req, res));
+      finish(req, res, '/admin/offers');
+    }),
+  );
+  router.get(
+    '/offers/:id/preview',
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer) return res.sendStatus(404);
+      const activeOffer = publicOffer(
+        { offers: { items: [{ ...offer, enabled: true }] } },
+        DateTime.fromISO(offer.startDate, { zone: 'America/New_York' }),
+      );
+      res.render('admin/manage/offer-preview', { activeOffer });
+    }),
+  );
+  router.post(
+    '/offers/:id/image',
+    upload,
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer)
+        throw new ManagementError('Save the offer before adding an image.');
+      const image = await prepareCatalogImage(
+        req.file?.buffer,
+        config.UPLOAD_DIR,
+      );
+      try {
+        await service.saveOffer(
+          {
+            ...offer,
+            image: image.path,
+            imageVariants: image.variants,
+            artwork: true,
+          },
+          actor(req, res),
+        );
+      } catch (e) {
+        await image.cleanup();
+        throw e;
+      }
+      finish(req, res, '/admin/offers/' + offer.id);
+    }),
+  );
+  router.post(
+    '/offers/:id/image/remove',
+    run(async (req, res) => {
+      const data = await service.all(),
+        offer = (data.settings.offers?.items || []).find(
+          (o) => o.id === req.params.id,
+        );
+      if (!offer) throw new ManagementError('Offer not found.');
+      await service.saveOffer(
+        { ...offer, image: '', imageVariants: undefined, artwork: false },
+        actor(req, res),
+      );
+      finish(req, res, '/admin/offers/' + offer.id);
+    }),
+  );
   router.post(
     '/gallery/upload',
     upload,

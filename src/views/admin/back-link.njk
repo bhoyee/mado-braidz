@@ -1,9 +1,11 @@
 {% if admin and currentPath and currentPath != '/' %}
   {% set backUrl = '/admin' %}
   {% set backLabel = 'Back to overview' %}
-  {% if currentPath.indexOf('/styles/') == 0 or currentPath == '/addons' %}
+  {% if currentPath.indexOf('/styles/') == 0 or currentPath == '/addons' or currentPath == '/offers' %}
     {% set backUrl = '/admin/styles' %}
     {% set backLabel = 'Back to Styles & prices' %}
+  {% elif currentPath.indexOf('/offers/') == 0 %}
+    {% set backUrl = '/admin/offers' %}{% set backLabel = 'Back to offers' %}
   {% elif currentPath.indexOf('/bookings/') == 0 %}
     {% set backUrl = '/admin/bookings' %}
     {% set backLabel = 'Back to appointments' %}

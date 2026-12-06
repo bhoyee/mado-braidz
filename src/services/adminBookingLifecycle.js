@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { bestOffer, moveOfferPrice } from './offers.js';
 import {
   daySlots,
   remainingCapacity,
@@ -153,11 +154,15 @@ export function adminBookingLifecycle(
               'STALE_BOOKING',
             );
           const price = input.changeStyle
-            ? priceBooking(await tx.catalog(), {
-                ...input,
-                paymentChoice: 'deposit',
-              })
-            : row.priceSnapshot;
+            ? priceBooking(
+                await tx.catalog(),
+                {
+                  ...input,
+                  paymentChoice: 'deposit',
+                },
+                now,
+              )
+            : moveOfferPrice(row.priceSnapshot, input.startAt);
           if (input.quotedTotalCents !== undefined) {
             if (!price.consultation)
               fail(
@@ -174,12 +179,30 @@ export function adminBookingLifecycle(
               price.addons.reduce((sum, a) => sum + a.priceCents, 0);
             if (price.stylePriceCents < 0)
               fail('The total must cover the selected extras.');
+            const matched = bestOffer(
+              (await tx.catalog()).settings,
+              {
+                styleId: price.styleId,
+                startAt: input.startAt,
+                promoCode: input.promoCode,
+              },
+              price.stylePriceCents,
+              now,
+            );
+            price.originalSubtotalCents = price.subtotalCents;
+            price.discountCents = matched?.cents || 0;
+            price.promotion = matched?.offer || null;
+            price.subtotalCents -= price.discountCents;
           }
           const paymentChoice =
             row.paymentChoice === 'full' && price.consultation
               ? 'deposit'
               : row.paymentChoice;
-          if (input.changeStyle || input.quotedTotalCents !== undefined) {
+          if (
+            input.changeStyle ||
+            input.quotedTotalCents !== undefined ||
+            price.promotion
+          ) {
             price.dueTodayCents =
               paymentChoice === 'full'
                 ? price.subtotalCents

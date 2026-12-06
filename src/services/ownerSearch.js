@@ -18,6 +18,7 @@ const pages = [
     'braids hairstyles prices services menu',
   ],
   ['Extras', '/admin/addons', 'addons add-ons head wash human hair upgrades'],
+  ['Offers', '/admin/offers', 'promo promotion discount coupon banner code'],
   [
     'Photos & Our Work',
     '/admin/gallery',

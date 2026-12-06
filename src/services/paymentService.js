@@ -622,6 +622,8 @@ export function createPaymentService(repository, provider, config, clock) {
         startAt: booking.startAt.toISOString(),
         endAt: booking.endAt.toISOString(),
         styleName: price.styleName,
+        discountCents: price.discountCents || 0,
+        promotionName: price.promotion?.name || '',
         manageUrl: `/booking/${token}`,
       };
     },

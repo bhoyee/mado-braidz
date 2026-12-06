@@ -787,12 +787,22 @@ export function createNotificationRepository(db) {
           .select()
           .from(s.settings)
           .where(eq(s.settings.key, 'videos'));
+        const [offerSettings] = await db
+          .select()
+          .from(s.settings)
+          .where(eq(s.settings.key, 'offers'));
+        const offerImages = (
+          offerSettings ? decode(offerSettings.value).items || [] : []
+        ).map((o) => ({ poster: o.image, posterVariants: o.imageVariants }));
         await cleanupUploads(
           uploadDir,
           await db.select().from(s.media),
           await db.select().from(s.paymentProofs),
           now,
-          videoSettings ? decode(videoSettings.value).items || [] : [],
+          [
+            ...(videoSettings ? decode(videoSettings.value).items || [] : []),
+            ...offerImages,
+          ],
         );
         const value = { at: now.toISOString() };
         await db

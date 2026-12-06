@@ -29,6 +29,8 @@ export const selectionSchema = z
     styleVariantId: id.optional(),
     addonIds,
     paymentChoice: z.enum(['deposit', 'full']).default('deposit'),
+    promoCode: z.string().trim().max(30).optional(),
+    startAt: z.iso.datetime({ offset: true }).optional(),
   })
   .strict();
 export const holdSchema = selectionSchema

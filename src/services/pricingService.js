@@ -1,6 +1,7 @@
 import { BookingError } from './bookingErrors.js';
+import { bestOffer } from './offers.js';
 
-export function priceBooking(catalog, selection) {
+export function priceBooking(catalog, selection, now) {
   const style = catalog.styles.find(
     (s) => s.id === selection.styleId && s.active !== false,
   );
@@ -46,9 +47,14 @@ export function priceBooking(catalog, selection) {
   const stylePriceCents = consultation ? null : variant.priceCents;
   // A consultation has an unknown final service price, not a free service.
   // Its provisional subtotal covers the deposit plus any selected extras.
-  const subtotalCents =
+  const originalSubtotalCents =
     (stylePriceCents ?? config.depositCents) +
     addons.reduce((n, a) => n + a.priceCents, 0);
+  const promo = consultation
+    ? null
+    : bestOffer(catalog.settings, selection, stylePriceCents, now);
+  const discountCents = promo?.cents || 0;
+  const subtotalCents = originalSubtotalCents - discountCents;
   const depositCents = Math.min(config.depositCents, subtotalCents);
   const dueTodayCents =
     selection.paymentChoice === 'full' ? subtotalCents : depositCents;
@@ -59,6 +65,8 @@ export function priceBooking(catalog, selection) {
     ![
       stylePriceCents ?? config.depositCents,
       config.depositCents,
+      originalSubtotalCents,
+      discountCents,
       subtotalCents,
       depositCents,
       dueTodayCents,
@@ -80,6 +88,9 @@ export function priceBooking(catalog, selection) {
     length: variant?.length ?? null,
     consultation,
     stylePriceCents,
+    originalSubtotalCents,
+    discountCents,
+    promotion: promo?.offer || null,
     addons,
     subtotalCents,
     depositCents,

@@ -8,6 +8,7 @@ import * as s from '../db/schema.js';
 import { orderStyles, priceChanges, priceSort } from './styleSummary.js';
 import { createCatalogService } from './catalogService.js';
 import { createClientService } from './clientService.js';
+import { offerInput, offerDates } from './offers.js';
 import {
   KEEP_REMOVED_DAYS,
   cleanFocus,
@@ -1151,6 +1152,44 @@ export function createManagementService(db, clock = () => new Date()) {
       await db.transaction(async (tx) => {
         for (const [key, value] of Object.entries(values))
           await setting(tx, key, value, actor);
+      });
+    },
+    async saveOffer(raw, actor) {
+      const offer = offerInput.parse(raw);
+      await db.transaction(async (tx) => {
+        // Lock a stable existing row too, including the first-ever offer save.
+        await tx
+          .select()
+          .from(s.settings)
+          .where(eq(s.settings.key, 'booking'))
+          .for('update');
+        const [row] = await tx
+          .select()
+          .from(s.settings)
+          .where(eq(s.settings.key, 'offers'))
+          .for('update');
+        const prior =
+          typeof row?.value === 'string' ? JSON.parse(row.value) : row?.value;
+        const items = (prior?.items || []).filter(
+          (item) => item.id !== offer.id,
+        );
+        if (items.length >= 50)
+          throw new ManagementError(
+            'Keep up to 50 offers. Reuse an existing offer.',
+          );
+        if (
+          offer.enabled &&
+          items.some((item) => {
+            if (!item.enabled) return false;
+            const a = offerDates(offer),
+              b = offerDates(item);
+            return a.start < b.end && b.start < a.end;
+          })
+        )
+          throw new ManagementError(
+            'Another published offer uses these dates. Pause it first.',
+          );
+        await setting(tx, 'offers', { items: [offer, ...items] }, actor);
       });
     },
     async addBlocks(raw, actor) {

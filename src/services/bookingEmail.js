@@ -162,6 +162,12 @@ function paymentSection(booking, snapshot, payments, owner, refundCents) {
       strong: true,
     },
   ];
+  if (snapshot.discountCents)
+    rows.splice(0, 0, {
+      label: snapshot.promotion?.name || 'Promo offer',
+      value: '-' + usd(snapshot.discountCents),
+      color: GOOD,
+    });
   if (Number.isSafeInteger(refundCents))
     rows.push({ label: 'Refund', value: usd(refundCents), strong: true });
   // Nothing is collected for an appointment that is no longer going ahead.

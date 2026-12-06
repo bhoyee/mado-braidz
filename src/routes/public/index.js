@@ -1,4 +1,6 @@
 import { pageSeo, siteGuide } from '../../services/pageSeo.js';
+import { publicOffer } from '../../services/offers.js';
+import { seasonalDecor } from '../../services/seasonalDecor.js';
 import { publicSettings } from '../../db/public-defaults.js';
 import { focusClass, orderWork } from '../../services/photoState.js';
 import { publicHours } from '../../services/openingHours.js';
@@ -407,6 +409,8 @@ export function decorateCatalog(data) {
     pages.home = publicSettings.seo.pages.home;
   return {
     ...data,
+    activeOffer: publicOffer(data.settings),
+    seasonalDecor: seasonalDecor(data.settings),
     studioClips: Object.fromEntries(
       studioVideos(data.settings).map((v) => [v.id, v]),
     ),
@@ -558,6 +562,11 @@ export function publicRouter(catalog, paymentRoutes, contactRoutes) {
       );
   });
   if (contactRoutes) router.use(contactRoutes);
+  router.get('/site/offer-fragment', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('X-Robots-Tag', 'noindex');
+    res.render('partials/live-offer');
+  });
   router.get('/', render('home', 'African hair braiding in Lanham, MD'));
   router.get('/styles', (req, res) => {
     const category = z

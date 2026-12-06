@@ -3,16 +3,12 @@
 {% block content %}
 
 {# ── Hero: one real clip filling its half, the owner's words beside it ── #}
-<section class="hero" aria-labelledby="hero-heading">
+<section class="hero{% if activeOffer and activeOffer.hero and activeOffer.artwork and activeOffer.image %} hero--artwork{% endif %}" aria-labelledby="hero-heading">
   <div class="hero-copy">
-    <h1 id="hero-heading">{{ pages.home.heading }}</h1>
-    {% if pages.home.intro %}<p class="hero-intro">{{ pages.home.intro }}</p>{% endif %}
-    <div class="hero-actions">
-      <a href="/book" class="button large hero-book">Book your chair</a>
-      <a href="/styles" class="hero-link">See styles &amp; prices</a>
-    </div>
+    {% include "partials/home-hero-copy.njk" %}
   </div>
   <div class="hero-film">{{ heroFilm('studio-knotless','A client smiles and swings her finished knotless braids in front of the Mado Braids sign at the studio') }}</div>
+  <div data-seasonal-ornaments>{% include "partials/seasonal-ornaments.njk" %}</div>
 </section>
 
 {# ── How it works: a compact route card tucked into the hero's edge ──── #}

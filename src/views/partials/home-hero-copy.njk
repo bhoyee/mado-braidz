@@ -1,0 +1,8 @@
+{% if activeOffer and activeOffer.hero %}{% include "partials/promo-hero.njk" %}{% else %}
+<h1 id="hero-heading">{{ pages.home.heading }}</h1>
+{% if pages.home.intro %}<p class="hero-intro">{{ pages.home.intro }}</p>{% endif %}
+<div class="hero-actions">
+  <a href="/book" class="button large hero-book">Book your chair</a>
+  <a href="/styles" class="hero-link">See styles &amp; prices</a>
+</div>
+{% endif %}

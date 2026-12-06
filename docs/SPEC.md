@@ -1000,3 +1000,7 @@ Time off closes exactly the hours the owner sets: no visit may start in them, fo
 ## Owner amendment — deleting styles (November 25, 2026)
 
 A style with no booking of any status can be deleted for good with its prices. Its photos stay in the library, hidden and without a style. A style with any booking cannot be deleted, only unpublished.
+
+## Owner amendment ? promo offers (December 6, 2026)
+
+Reusable owner-managed Offers under Styles & prices: preview, schedule, publish/pause, duplicate, optional optimised photo/artwork, automatic or code-based fixed/percentage savings, inclusive minimum hairstyle price before extras and optional selected styles. One published campaign per overlapping date range; never stack discounts. An active offer replaces only the home hero text area, retaining the salon video, and optionally shows an announcement bar. Normal content returns on expiry. The first requested campaign is Promo Offer: $30 off hairstyles $160 or more, for appointments from activation on the current Eastern salon date through March 15, 2027 inclusive in America/New_York (expiry March 16 at 00:00 local). Booking alone before expiry does not qualify a later appointment. Deposit remains $30 applied to the discounted total. Server-only pricing; record campaign terms and savings in booking snapshots. Existing bookings keep their price; moving an already discounted appointment beyond the campaign window removes the discount. Use existing settings/media infrastructure. Build and review locally before production deployment.

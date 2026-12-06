@@ -657,6 +657,9 @@ if (editor) {
   let price = editor.dataset.bookingId
     ? {
         subtotalCents: Number(editor.dataset.total),
+        promotion: JSON.parse(editor.dataset.promotion || 'null'),
+        discountCents: Number(editor.dataset.discount || 0),
+        stylePriceCents: Number(editor.dataset.stylePrice || 0),
         durationMin: Number(editor.dataset.duration),
       }
     : null;
@@ -716,6 +719,16 @@ if (editor) {
     }
     const provisional = price.consultation ? ' (to agree)' : '';
     sum('total', usd(price.subtotalCents) + provisional);
+    const preview =
+      editor.querySelector('[data-offer-summary]') ||
+      document.createElement('p');
+    preview.dataset.offerSummary = '';
+    preview.className = 'owner-muted';
+    preview.textContent = price.discountCents
+      ? `${price.promotion?.name || 'Promo offer'}: ${usd(price.discountCents)} off`
+      : '';
+    if (!preview.isConnected)
+      editor.querySelector('.editor-summary')?.append(preview);
     sum(
       'deposit',
       price.depositCents === undefined ? '' : usd(price.depositCents),
@@ -736,12 +749,37 @@ if (editor) {
       help.textContent = `At least the ${usd(price.depositCents)} deposit, and no more than ${usd(price.subtotalCents)}.`;
   }
   async function quote() {
-    if (fields.disabled) return;
+    if (fields.disabled) {
+      if (original?.promotion) {
+        const o = original.promotion;
+        const eligible =
+          dateField.value >= o.startDate && dateField.value <= o.endDate;
+        const discount = eligible
+          ? Math.min(
+              original.stylePriceCents,
+              o.type === 'fixed'
+                ? o.amount
+                : Math.floor((original.stylePriceCents * o.amount) / 100),
+            )
+          : 0;
+        price = {
+          ...original,
+          discountCents: discount,
+          subtotalCents:
+            original.subtotalCents + (original.discountCents || 0) - discount,
+        };
+        summary();
+      }
+      return;
+    }
     const version = ++quoteVersion;
     const data = new FormData(editor);
     const body = {
       styleId: Number(style.value),
       addonIds: data.getAll('addonIds').map(Number),
+      promoCode: editor.elements.promoCode?.value || '',
+      date: dateField.value,
+      time: timeField.value,
     };
     if (variant.value) body.styleVariantId = Number(variant.value);
     try {
@@ -856,6 +894,7 @@ if (editor) {
         button.addEventListener('click', () => {
           timeField.value = local;
           markTime();
+          quote();
           summary();
           notifyState();
         });
@@ -904,6 +943,7 @@ if (editor) {
   }
   style.addEventListener('change', () => filterVariants(true));
   variant.addEventListener('change', quote);
+  editor.elements.promoCode?.addEventListener('change', quote);
   fields
     .querySelectorAll('[name="addonIds"]')
     .forEach((input) => input.addEventListener('change', quote));
@@ -916,8 +956,14 @@ if (editor) {
     loadSlots();
     summary();
   });
-  dateField.addEventListener('change', loadSlots);
-  timeField.addEventListener('change', markTime);
+  dateField.addEventListener('change', () => {
+    loadSlots();
+    quote();
+  });
+  timeField.addEventListener('change', () => {
+    markTime();
+    quote();
+  });
   for (const radio of editor.querySelectorAll('[data-payment-mode]'))
     radio.addEventListener('change', () => {
       manual.hidden = mode() !== 'manual';

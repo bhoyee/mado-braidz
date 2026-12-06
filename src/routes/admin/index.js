@@ -44,6 +44,7 @@ const selection = holdSchema.pick({
   styleId: true,
   styleVariantId: true,
   addonIds: true,
+  promoCode: true,
 });
 const password = z.string().min(12).max(128);
 const bool = z.preprocess(
@@ -672,11 +673,16 @@ export function adminRouter(
   router.post(
     '/api/quote',
     asyncRoute(async (req, res) => {
-      const input = selection.parse(req.body);
+      const input = selection
+        .extend({ date: z.string().optional(), time: z.string().optional() })
+        .parse(req.body);
       res.json(
         priceBooking(await repository.catalog(), {
           ...input,
           paymentChoice: 'deposit',
+          ...(input.date && input.time
+            ? { startAt: localStart(input.date, input.time) }
+            : {}),
         }),
       );
     }),
