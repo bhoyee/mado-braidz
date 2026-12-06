@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import request from 'supertest';
 import sharp from 'sharp';
 import argon2 from 'argon2';
@@ -16,6 +16,12 @@ import { memoryBookingRepository, validHold, now } from './fixtures/booking.js';
 import { fakeStripe, paidEvent, paymentConfig } from './fixtures/stripe.js';
 import { fixtureCatalog } from './fixtures/catalog.js';
 const owner = { id: 1, role: 'owner' };
+// Keep real route-time eligibility aligned with the service fixture clock.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(now.toJSDate());
+});
+afterEach(() => vi.useRealTimers());
 async function setup(paymentChoice = 'deposit') {
   const repo = await memoryBookingRepository();
   let time = now;

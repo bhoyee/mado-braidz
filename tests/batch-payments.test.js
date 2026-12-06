@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import request from 'supertest';
 import { randomBytes } from 'node:crypto';
 import { createBookingService } from '../src/services/bookingService.js';
@@ -15,6 +15,12 @@ import { parseEnv } from '../src/config/env.js';
 import { fixtureCatalog } from './fixtures/catalog.js';
 import { expireHolds } from '../src/jobs/expireHolds.js';
 const key = () => 'batch-' + randomBytes(16).toString('hex');
+// Public payment routes must see the same date as the booking fixture clock.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(now.toJSDate());
+});
+afterEach(() => vi.useRealTimers());
 async function setup({ separateDay = false, balances = false } = {}) {
   const repo = await memoryBookingRepository();
   let current = now;
